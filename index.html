@@ -218,6 +218,37 @@
     </div>
   </div>
 
+  <!-- Poster Fullscreen Lightbox Modal -->
+  <div id="posterModal" class="modal-backdrop poster-modal hidden" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
+    <div class="modal-card poster-modal-card">
+      <div class="modal-header poster-modal-header">
+        <div class="poster-modal-title-wrap">
+          <span class="modal-kicker">Poster Resep Asli (PDF)</span>
+          <h2 id="posterModalTitle" class="modal-title poster-modal-title">Poster Resep</h2>
+        </div>
+        <div class="poster-modal-actions">
+          <a href="./resep-cook-pastry-revisi.pdf" download="resep cook pastry , revisi.pdf" class="btn btn-secondary poster-modal-dl">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span class="hide-xs">Download PDF</span>
+          </a>
+          <button type="button" id="closePosterModalBtn" class="icon-close-btn" aria-label="Tutup tampilan poster">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="poster-modal-body">
+        <img id="posterModalImg" class="poster-modal-img" alt="" />
+      </div>
+    </div>
+  </div>
+
   <script src="./recipes.js"></script>
   <script src="./app.js"></script>
 </body>

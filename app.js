@@ -28,13 +28,25 @@
     list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
     download: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
     reset: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
-    print: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>'
+    print: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+    poster: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+    expand: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>'
   };
+
+  function recipeThumb(r) {
+    return "./public/images/resep/" + r.slug + ".webp";
+  }
+
+  function recipePoster(r) {
+    return "./public/images/resep/" + r.slug + "-poster.webp";
+  }
 
   // ---------- State ----------
   const state = {
     query: "",
     category: "Semua",
+    detailTab: "interactive",
+    currentSlug: null,
     progress: loadProgress()
   };
 
@@ -54,7 +66,11 @@
     modal: $("#forewordModal"),
     openModal: $("#openForewordBtn"),
     closeModal: $("#closeForewordBtn"),
-    doneModal: $("#doneForewordBtn")
+    doneModal: $("#doneForewordBtn"),
+    posterModal: $("#posterModal"),
+    posterModalTitle: $("#posterModalTitle"),
+    posterModalImg: $("#posterModalImg"),
+    closePosterModal: $("#closePosterModalBtn")
   };
 
   // ---------- Utils ----------
@@ -186,16 +202,20 @@
     els.grid.innerHTML = list.map((r) => {
       const progress = recipeCompletion(r);
       return '<a class="recipe-card fade-in" href="#/resep/' + r.slug + '">' +
-        '<div class="card-top"><span class="card-number">' + String(r.id).padStart(2, "0") + "</span>" +
+        '<div class="card-media">' +
+        '<img class="card-thumb" src="' + recipeThumb(r) + '" alt="Ilustrasi ' + escapeHtml(r.title) + '" loading="lazy" decoding="async" />' +
+        '<div class="card-media-badges">' +
+        '<span class="card-num-pill">#' + String(r.id).padStart(2, "0") + "</span>" +
         (progress ? '<span class="progress-pill">' + escapeHtml(progress) + "</span>" :
           '<span class="card-badge ' + CAT_CLASS[r.category] + '">' + escapeHtml(r.category) + "</span>") +
-        "</div>" +
+        "</div></div>" +
+        '<div class="card-body">' +
         '<h3 class="card-title">' + escapeHtml(r.title) + "</h3>" +
         '<p class="card-desc">' + escapeHtml(r.subtitle) + "</p>" +
         '<div class="card-meta">' +
         "<span>" + ICONS.yield + escapeHtml(formatYield(r, 1)) + "</span>" +
         "<span>" + ICONS.list + r.checkpoints.length + " checkpoint</span>" +
-        "</div></a>";
+        "</div></div></a>";
     }).join("");
 
     const total = list.length;
@@ -261,16 +281,26 @@
         "</div></div>";
     }).join("");
 
+    const isPoster = state.detailTab === "poster";
+
     els.detailView.innerHTML =
       '<div class="container fade-in">' +
       '<a href="#/" class="btn btn-ghost back-btn">' + ICONS.back + "Kembali ke Daftar Resep</a>" +
 
       '<div class="detail-hero">' +
+      '<div class="detail-hero-grid">' +
+      '<div class="detail-hero-info">' +
       '<div class="detail-kicker"><span class="detail-num">Resep #' + r.id + " dari " + RECIPES.length + "</span>" +
       '<span class="card-badge ' + CAT_CLASS[r.category] + '">' + escapeHtml(r.category) + "</span></div>" +
       '<h1 class="detail-title">' + escapeHtml(r.title) + "</h1>" +
       (r.aliases && r.aliases.length ? '<p class="detail-aliases">Dikenal juga: ' + escapeHtml(r.aliases.map((a) => a.trim()).join(" • ")) + "</p>" : "") +
       '<p class="detail-subtitle">' + escapeHtml(r.subtitle) + "</p>" +
+      "</div>" +
+      '<div class="detail-visual">' +
+      '<img class="detail-hero-img" src="' + recipeThumb(r) + '" alt="Ilustrasi ' + escapeHtml(r.title) + '" decoding="async" />' +
+      '<button type="button" class="visual-poster-btn" data-open-poster="tab">' + ICONS.poster + '<span>Lihat Poster Asli</span></button>' +
+      "</div>" +
+      "</div>" +
       '<div class="detail-stats">' +
       '<div class="stat"><div class="stat-label">Hasil (' + scaleLabel(factor) + ')</div><div class="stat-value" id="yieldStat">' + escapeHtml(formatYield(r, factor)) + "</div></div>" +
       '<div class="stat"><div class="stat-label">Keterangan</div><div class="stat-value">' + escapeHtml(r.yieldNote || "-") + "</div></div>" +
@@ -278,6 +308,14 @@
       '<div class="stat"><div class="stat-label">Sumber PDF</div><div class="stat-value">Halaman ' + r.pdfPage + "</div></div>" +
       "</div></div>" +
 
+      '<div class="detail-tabs" role="tablist" aria-label="Tampilan resep">' +
+      '<button type="button" role="tab" class="detail-tab" data-tab="interactive" aria-controls="interactivePanel" aria-selected="' + (!isPoster) + '">' +
+      ICONS.list + "<span>Panduan Interaktif</span></button>" +
+      '<button type="button" role="tab" class="detail-tab" data-tab="poster" aria-controls="posterPanel" aria-selected="' + isPoster + '">' +
+      ICONS.poster + '<span>Lihat Poster Asli</span><span class="tab-page-pill">Hal. ' + r.pdfPage + "</span></button>" +
+      "</div>" +
+
+      '<div id="interactivePanel" class="detail-tabpanel' + (isPoster ? " hidden" : "") + '" role="tabpanel">' +
       '<div class="detail-layout">' +
       '<aside class="ingredients-panel">' +
       '<div class="panel">' +
@@ -314,12 +352,29 @@
       '<button type="button" class="btn btn-secondary" id="printBtn">' + ICONS.print + "Cetak Resep</button>" +
       '<button type="button" class="btn btn-ghost" id="resetRecipeBtn">' + ICONS.reset + "Reset Progres</button>" +
       "</div>" +
+      "</div></div></div>" +
+
+      '<div id="posterPanel" class="panel poster-panel' + (isPoster ? "" : " hidden") + '" role="tabpanel">' +
+      '<div class="poster-panel-head">' +
+      "<div>" +
+      '<h2 class="panel-title"><span class="title-icon">' + ICONS.poster + "</span>Poster Resep Asli</h2>" +
+      '<p class="panel-note poster-note">Halaman penuh dari PDF asli (Halaman ' + r.pdfPage + "). Ketuk gambar untuk memperbesar layar penuh.</p>" +
+      "</div>" +
+      '<div class="poster-panel-actions">' +
+      '<button type="button" class="btn btn-primary" id="expandPosterBtn">' + ICONS.expand + "Perbesar Layar Penuh</button>" +
+      '<button type="button" class="btn btn-secondary" id="backToInteractiveBtn">' + ICONS.list + "Kembali ke Panduan</button>" +
+      '<a href="' + PDF_URL + '" download="' + escapeHtml(PDF_NAME) + '" class="btn btn-ghost">' + ICONS.download + "PDF Asli</a>" +
+      "</div></div>" +
+      '<figure class="poster-frame">' +
+      '<img class="poster-img" id="posterInlineImg" src="' + recipePoster(r) + '" alt="Poster asli resep ' + escapeHtml(r.title) + " (Halaman " + r.pdfPage + ')" loading="lazy" decoding="async" />' +
+      "</figure>" +
+      "</div>" +
 
       '<nav class="recipe-nav" aria-label="Navigasi resep">' +
       (prev ? '<a class="nav-card" href="#/resep/' + prev.slug + '"><div class="nav-label">← Sebelumnya</div><div class="nav-title">#' + prev.id + " " + escapeHtml(prev.title) + "</div></a>" : "<span></span>") +
       (next ? '<a class="nav-card next" href="#/resep/' + next.slug + '"><div class="nav-label">Berikutnya →</div><div class="nav-title">#' + next.id + " " + escapeHtml(next.title) + "</div></a>" : "<span></span>") +
       "</nav>" +
-      "</div></div></div>";
+      "</div>";
 
     updateCounters(r);
     bindDetail(r);
@@ -355,9 +410,43 @@
     }
   }
 
+  function switchDetailTab(tab, shouldScroll) {
+    state.detailTab = tab === "poster" ? "poster" : "interactive";
+    const isPoster = state.detailTab === "poster";
+    const interactivePanel = document.getElementById("interactivePanel");
+    const posterPanel = document.getElementById("posterPanel");
+    if (interactivePanel) interactivePanel.classList.toggle("hidden", isPoster);
+    if (posterPanel) posterPanel.classList.toggle("hidden", !isPoster);
+    els.detailView.querySelectorAll(".detail-tab").forEach((btn) => {
+      btn.setAttribute("aria-selected", btn.dataset.tab === state.detailTab);
+    });
+    if (shouldScroll && isPoster && posterPanel && posterPanel.scrollIntoView) {
+      posterPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   function bindDetail(r) {
     const view = els.detailView;
     const p = getRecipeProgress(r.id);
+
+    view.querySelectorAll(".detail-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchDetailTab(btn.dataset.tab, false));
+    });
+
+    const visualPosterBtn = view.querySelector(".visual-poster-btn");
+    if (visualPosterBtn) {
+      visualPosterBtn.addEventListener("click", () => switchDetailTab("poster", true));
+    }
+
+    const backToInteractiveBtn = document.getElementById("backToInteractiveBtn");
+    if (backToInteractiveBtn) {
+      backToInteractiveBtn.addEventListener("click", () => switchDetailTab("interactive", false));
+    }
+
+    const expandPosterBtn = document.getElementById("expandPosterBtn");
+    const posterInlineImg = document.getElementById("posterInlineImg");
+    if (expandPosterBtn) expandPosterBtn.addEventListener("click", () => openPosterModal(r));
+    if (posterInlineImg) posterInlineImg.addEventListener("click", () => openPosterModal(r));
 
     view.querySelectorAll(".scale-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -424,6 +513,10 @@
     if (m) {
       const r = RECIPES.find((x) => x.slug === m[1]) || RECIPES.find((x) => String(x.id) === m[1]);
       if (r) {
+        if (state.currentSlug !== r.slug) {
+          state.currentSlug = r.slug;
+          state.detailTab = "interactive";
+        }
         els.catalogView.classList.add("hidden");
         els.detailView.classList.remove("hidden");
         renderDetail(r);
@@ -432,6 +525,8 @@
         return;
       }
     }
+    state.currentSlug = null;
+    state.detailTab = "interactive";
     els.detailView.classList.add("hidden");
     els.detailView.innerHTML = "";
     els.catalogView.classList.remove("hidden");
@@ -447,6 +542,22 @@
   }
   function closeModal() {
     els.modal.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  function openPosterModal(r) {
+    if (!els.posterModal) return;
+    els.posterModalTitle.textContent = r.title + " (Hal. " + r.pdfPage + ")";
+    els.posterModalImg.src = recipePoster(r);
+    els.posterModalImg.alt = "Poster asli resep " + r.title + " (Halaman " + r.pdfPage + ")";
+    els.posterModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    els.closePosterModal.focus();
+  }
+  function closePosterModal() {
+    if (!els.posterModal) return;
+    els.posterModal.classList.add("hidden");
+    els.posterModalImg.removeAttribute("src");
     document.body.style.overflow = "";
   }
 
@@ -479,8 +590,13 @@
   els.closeModal.addEventListener("click", closeModal);
   els.doneModal.addEventListener("click", closeModal);
   els.modal.addEventListener("click", (e) => { if (e.target === els.modal) closeModal(); });
+  if (els.closePosterModal) els.closePosterModal.addEventListener("click", closePosterModal);
+  if (els.posterModal) els.posterModal.addEventListener("click", (e) => { if (e.target === els.posterModal) closePosterModal(); });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !els.modal.classList.contains("hidden")) closeModal();
+    if (e.key === "Escape") {
+      if (els.posterModal && !els.posterModal.classList.contains("hidden")) closePosterModal();
+      else if (!els.modal.classList.contains("hidden")) closeModal();
+    }
     if (e.key === "/" && document.activeElement !== els.search && !els.catalogView.classList.contains("hidden")) {
       e.preventDefault();
       els.search.focus();
