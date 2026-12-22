@@ -4,8 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FAF6F0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Roti SMK9" />
   <title>Buku Resep Pastry &amp; Bakery Interaktif — SMKN 9 Padang</title>
   <meta name="description" content="Web App Buku Resep Pastry &amp; Bakery Interaktif (47 Resep) Program Pelatihan SMK Go Global — BP3MI Sumatera Barat &amp; SMKN 9 Padang. Dilengkapi fitur scaling takaran dan checklist Checkpoint Kualitas." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./public/icons/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F3EAE0'/%3E%3Cpath d='M14 40c0-11 8-20 18-20s18 9 18 20c0 3-2 5-5 5H19c-3 0-5-2-5-5Z' fill='%23B85D3B'/%3E%3Cpath d='M24 23c-2 4-3 10-2 16M32 20v19M40 23c2 4 3 10 2 16' stroke='%23FAF6F0' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,6 +36,15 @@
       </a>
 
       <div class="header-actions">
+        <button type="button" class="btn btn-secondary install-app-btn hidden" id="installAppBtn" title="Install aplikasi Roti SMK9 ke layar utama perangkat">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="2" width="12" height="20" rx="2.5" />
+            <line x1="12" y1="18" x2="12.01" y2="18" />
+            <path d="M12 7v6" />
+            <polyline points="9.5 10.5 12 13 14.5 10.5" />
+          </svg>
+          <span>Install<span class="hide-sm"> App</span></span>
+        </button>
         <button type="button" class="btn btn-ghost" id="openForewordBtn" aria-haspopup="dialog">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -53,6 +68,12 @@
       </div>
     </div>
   </header>
+
+  <div id="offlineBanner" class="offline-banner hidden" role="status" aria-live="polite">
+    <div class="container">
+      Mode Offline aktif — 47 resep &amp; progres Anda tetap tersedia.
+    </div>
+  </div>
 
   <main id="mainContent" class="main-content">
     <!-- CATALOG VIEW -->
@@ -245,6 +266,35 @@
       </div>
       <div class="poster-modal-body">
         <img id="posterModalImg" class="poster-modal-img" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Safari Install Guide Modal -->
+  <div id="iosInstallModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Install di iPhone / iPad</span>
+          <h2 id="iosInstallTitle" class="modal-title">Pasang Roti SMK9 ke Layar Utama</h2>
+        </div>
+        <button type="button" id="closeIosInstallBtn" class="icon-close-btn" aria-label="Tutup panduan install iOS">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>Ikuti 3 langkah singkat ini di browser <strong>Safari</strong> agar Buku Resep tampil seperti aplikasi native dan bisa dibuka cepat dari Home Screen:</p>
+        <ol class="ios-steps">
+          <li>Ketuk ikon <strong>Bagikan (Share)</strong> di bilah bawah Safari (kotak dengan panah ke atas).</li>
+          <li>Gulir ke bawah, lalu pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</li>
+          <li>Ketuk <strong>Tambah (Add)</strong> di pojok kanan atas — ikon <strong>Roti SMK9</strong> langsung muncul di layar utama Anda.</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="doneIosInstallBtn" class="btn btn-primary">Mengerti</button>
       </div>
     </div>
   </div>

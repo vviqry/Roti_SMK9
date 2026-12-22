@@ -367,7 +367,7 @@ button { font-family: inherit; }
 .nav-title { font-family: var(--font-serif); font-weight: 600; margin-top: 2px; }
 
 /* Footer */
-.site-footer { border-top: 1px solid var(--line); background: var(--surface-2); padding: 48px 0 28px; }
+.site-footer { border-top: 1px solid var(--line); background: var(--surface-2); padding: 48px 0 calc(28px + env(safe-area-inset-bottom, 0px)); }
 .feedback-banner {
   display: grid; gap: 24px; align-items: center; background: var(--ink); color: #F5EDE4;
   border-radius: 24px; padding: 32px; position: relative; overflow: hidden;
@@ -451,9 +451,18 @@ button { font-family: inherit; }
   border-radius: 10px; background: #fff; box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
 }
 
+/* PWA Offline Banner & Install UI */
+.offline-banner {
+  background: var(--sage-soft); color: #4A5E42; border-bottom: 1px solid #CFD9C6;
+  font-size: .84rem; font-weight: 600; text-align: center; padding: 8px 0;
+}
+.install-app-btn { padding: 9px 14px; font-size: .85rem; }
+.ios-steps { margin: 12px 0 4px; padding-left: 20px; color: var(--ink); }
+.ios-steps li + li { margin-top: 10px; }
+
 @media print {
   .site-header, .site-footer, .back-btn, .detail-actions, .recipe-nav, .scale-switch, .qc-actions,
-  .detail-tabs, .visual-poster-btn, #posterModal { display: none !important; }
+  .detail-tabs, .visual-poster-btn, #posterModal, .offline-banner, #iosInstallModal { display: none !important; }
   body { background: #fff; }
   .panel, .detail-hero { border: none; padding: 0; }
   .detail-hero-grid { grid-template-columns: 1fr 220px; }

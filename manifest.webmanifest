@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Buku Resep Pastry & Bakery — SMKN 9 Padang",
+  "short_name": "Roti SMK9",
+  "description": "Web App Buku Resep Pastry & Bakery Interaktif (47 Resep) SMKN 9 Padang — SMK Go Global dengan kalkulator takaran, checklist Checkpoint Kualitas, dan tampilan poster PDF.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#FAF6F0",
+  "categories": ["food", "education", "books"],
+  "icons": [
+    {
+      "src": "./public/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./public/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./public/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -70,7 +70,12 @@
     posterModal: $("#posterModal"),
     posterModalTitle: $("#posterModalTitle"),
     posterModalImg: $("#posterModalImg"),
-    closePosterModal: $("#closePosterModalBtn")
+    closePosterModal: $("#closePosterModalBtn"),
+    installBtn: $("#installAppBtn"),
+    offlineBanner: $("#offlineBanner"),
+    iosModal: $("#iosInstallModal"),
+    closeIosModal: $("#closeIosInstallBtn"),
+    doneIosModal: $("#doneIosInstallBtn")
   };
 
   // ---------- Utils ----------
@@ -561,6 +566,85 @@
     document.body.style.overflow = "";
   }
 
+  function openIosModal() {
+    if (!els.iosModal) return;
+    els.iosModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    els.closeIosModal.focus();
+  }
+  function closeIosModal() {
+    if (!els.iosModal) return;
+    els.iosModal.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  // ---------- PWA ----------
+  let deferredInstallPrompt = null;
+
+  function initPwa() {
+    const isStandalone =
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+
+    const ua = window.navigator.userAgent || "";
+    const isIos = /iPhone|iPad|iPod/i.test(ua);
+    const isIosSafari = isIos && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+
+    if (els.installBtn) {
+      if (isIosSafari && !isStandalone) {
+        els.installBtn.classList.remove("hidden");
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isStandalone) els.installBtn.classList.remove("hidden");
+      });
+
+      els.installBtn.addEventListener("click", async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          try {
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === "accepted") {
+              els.installBtn.classList.add("hidden");
+            }
+          } catch (e) { /* prompt dismissed */ }
+          deferredInstallPrompt = null;
+        } else if (isIosSafari) {
+          openIosModal();
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        els.installBtn.classList.add("hidden");
+      });
+    }
+
+    if (els.closeIosModal) els.closeIosModal.addEventListener("click", closeIosModal);
+    if (els.doneIosModal) els.doneIosModal.addEventListener("click", closeIosModal);
+    if (els.iosModal) els.iosModal.addEventListener("click", (e) => { if (e.target === els.iosModal) closeIosModal(); });
+
+    const updateOnlineStatus = () => {
+      if (!els.offlineBanner) return;
+      els.offlineBanner.classList.toggle("hidden", navigator.onLine !== false);
+    };
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+    updateOnlineStatus();
+
+    const isLocalhost =
+      location.hostname === "localhost" ||
+      location.hostname === "127.0.0.1" ||
+      location.hostname === "[::1]";
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || isLocalhost)) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => { /* ignore registration error */ });
+      });
+    }
+  }
+
   // ---------- Events ----------
   let searchTimer;
   els.search.addEventListener("input", () => {
@@ -595,6 +679,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (els.posterModal && !els.posterModal.classList.contains("hidden")) closePosterModal();
+      else if (els.iosModal && !els.iosModal.classList.contains("hidden")) closeIosModal();
       else if (!els.modal.classList.contains("hidden")) closeModal();
     }
     if (e.key === "/" && document.activeElement !== els.search && !els.catalogView.classList.contains("hidden")) {
@@ -605,6 +690,7 @@
 
   window.addEventListener("hashchange", route);
 
+  initPwa();
   renderTabs();
   route();
 })();
